@@ -1,5 +1,8 @@
 # Change Log
 
+## [9.0.9-beta] - 2026-12-22
+- macOS: fix loading Grasshopper, Grasshopper 2, and legacy IronPython plugins (they are pre-loaded during core startup, so `PlugIn.LoadPlugIn` returns Success with no plugin id; gate on the result instead of the id)
+
 ## [9.0.8-beta] - 2026-04-13
 - Allow Rhino.Inside to find Rhino when RhinoSystemDir is not set in the config file
 
