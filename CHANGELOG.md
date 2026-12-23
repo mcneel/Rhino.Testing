@@ -1,5 +1,8 @@
 # Change Log
 
+## [9.0.9-beta] - 2026-12-22
+- Fix a random failure at startup, when garbage collection closed the document created for the tests (RH-101755)
+
 ## [9.0.8-beta] - 2026-04-13
 - Allow Rhino.Inside to find Rhino when RhinoSystemDir is not set in the config file
 
