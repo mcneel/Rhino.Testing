@@ -78,15 +78,21 @@ namespace Rhino.Testing
             {
                 Current = Deserialize<Configs>(new XmlSerializer(typeof(Configs)), cfgFile);
 
-                if (string.IsNullOrEmpty(Current.RhinoSystemDir) || Path.IsPathRooted(Current.RhinoSystemDir))
-                {
-                    return;
-                }
+                string cfgDir = Path.GetDirectoryName(cfgFile);
 
-                Current.RhinoSystemDir = Path.GetFullPath(
-                        Path.Combine(Path.GetDirectoryName(cfgFile), Current.RhinoSystemDir)
-                    );
+                Current.RhinoSystemDir = ResolvePath(cfgDir, Current.RhinoSystemDir);
+
+                foreach (PluginConfigs plugin in Current.LoadPlugins)
+                {
+                    plugin.Location = Environment.ExpandEnvironmentVariables(plugin.Location);
+                }
             }
+        }
+
+        static string ResolvePath(string baseDir, string path)
+        {
+            string expanded = Environment.ExpandEnvironmentVariables(path);
+            return string.IsNullOrEmpty(expanded) ? expanded : Path.GetFullPath(Path.Combine(baseDir, expanded));
         }
 
         static string GetConfigsFile()

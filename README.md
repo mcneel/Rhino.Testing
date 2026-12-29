@@ -32,6 +32,12 @@ Leave `RhinoSystemDirectory` empty to use the installed Rhino 8.
 
 A relative `RhinoSystemDirectory` starts at the config file.
 
+Paths in this file can use environment variables:
+
+```xml
+<RhinoSystemDirectory>%ProgramFiles%\Rhino 8\System</RhinoSystemDirectory>
+```
+
 When initializing Rhino, an empty headless document is created. You can disable this behaviour:
 
 ```xml
