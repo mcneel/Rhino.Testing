@@ -54,7 +54,8 @@ namespace Rhino.Testing
             TestContext.WriteLine("Loading rhino core");
             RhinoCoreLoader.LoadCore(
                 createDoc: Configs.Current.CreateRhinoDoc,
-                createView: Configs.Current.CreateRhinoView
+                createView: Configs.Current.CreateRhinoView,
+                windowed: Configs.Current.WindowedRhino
                 );
 
             LoadPlugins();

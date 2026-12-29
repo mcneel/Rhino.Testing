@@ -22,6 +22,7 @@ namespace Example.Tests
 
         internal static void Solve(GH_Document doc)
         {
+            doc.Enabled = true;
             doc.NewSolution(false);
         }
 
