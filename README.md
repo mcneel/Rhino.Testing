@@ -32,6 +32,12 @@ Leave `RhinoSystemDirectory` empty to use the installed Rhino 8.
 
 A relative `RhinoSystemDirectory` starts at the config file.
 
+Paths in this file can use environment variables:
+
+```xml
+<RhinoSystemDirectory>%ProgramFiles%\Rhino 8\System</RhinoSystemDirectory>
+```
+
 When initializing Rhino, an empty headless document is created. You can disable this behaviour:
 
 ```xml
@@ -73,6 +79,23 @@ Specify list of plugins to be loaded (These plugins are always loaded before Gra
 
     <Plugin Location="MyPlugins\MyRhinoPlugin.rhp" />
   </LoadPlugins>
+```
+
+On Windows, Rhino runs without any windows by default. If your tests need its main window, for example to test Rhino events, use a hidden one:
+
+```xml
+<WindowedRhino>true</WindowedRhino>
+```
+
+This setting is for Windows only. On macOS, tests need Rhino 9 and its launcher (`UseRhinoTestingLauncher`), which always shows Rhino's window and ignores `WindowedRhino`. The launcher does nothing on Windows.
+
+`WindowedRhino` needs a [setup fixture](#using-setup-fixture) that runs on an STA thread. Do not use `RhinoTestFixtureAttribute` with it:
+
+```csharp
+    [SetUpFixture, Apartment(ApartmentState.STA)]
+    public sealed class SetupFixture : Rhino.Testing.Fixtures.RhinoSetupFixture
+    {
+    }
 ```
 
 Specify Grasshopper to be loaded:
@@ -214,6 +237,25 @@ If your tests required a Grasshopper definition to be loaded, you can use `Rhino
 ```
 
 These GH plugins will be loaded during startup.
+
+#### Referencing Your Plugin Project
+
+Reference your Grasshopper or Rhino plugin project only at compile time, because the plugin has to be loaded with `LoadGHA()` or `<LoadPlugins>`:
+
+```xml
+<ItemGroup>
+  <ProjectReference Include="..\MyPlugin\MyPlugin.csproj">
+    <Private>false</Private>
+    <ExcludeAssets>runtime</ExcludeAssets>
+  </ProjectReference>
+</ItemGroup>
+```
+
+Other projects that depend on RhinoCommon can be referenced normally:
+
+```xml
+<ProjectReference Include="..\Rhino.GIS.Common\Rhino.GIS.Common.csproj" />
+```
 
 ### Test Fixtures
 

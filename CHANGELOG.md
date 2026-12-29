@@ -1,5 +1,9 @@
 # Change Log
 
+## [8.0.30-beta] - Unreleased
+- Add `WindowedRhino` to test with Rhino's main window, which stays hidden
+- Paths in the config file can use environment variables, like `%ProgramFiles%`
+
 ## [8.0.29-beta] - Unreleased
 - Add .NET 10, the default in Rhino 8.36 and later
 - Find the installed Rhino when `RhinoSystemDirectory` is not set in the config file

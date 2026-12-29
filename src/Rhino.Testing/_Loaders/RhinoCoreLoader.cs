@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 using NUnit.Framework;
 
@@ -14,7 +15,7 @@ namespace Rhino.Testing
         static IDisposable s_core;
         static IDisposable s_doc;
 
-        public static void LoadCore(bool createDoc, bool createView)
+        public static void LoadCore(bool createDoc, bool createView, bool windowed)
         {
 #if NET7_0_OR_GREATER
             string[] args = new string[] { "/netcore " };
@@ -22,9 +23,22 @@ namespace Rhino.Testing
             string[] args = new string[] { "/netfx " };
 #endif
 
+            var windowStyle = Rhino.Runtime.InProcess.WindowStyle.NoWindow;
+            if (windowed)
+            {
+                // Rhino's window only works on an STA thread
+                if (Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)
+                {
+                    throw new InvalidOperationException("WindowedRhino needs an STA thread. Add [Apartment(ApartmentState.STA)] to your setup fixture.");
+                }
+
+                args = new string[] { args[0], "/notemplate", "/nosplash" };
+                windowStyle = Rhino.Runtime.InProcess.WindowStyle.Hidden;
+            }
+
             lock (s_coreLock)
             {
-                s_core = new Rhino.Runtime.InProcess.RhinoCore(args);
+                s_core = new Rhino.Runtime.InProcess.RhinoCore(args, windowStyle);
 
                 if (createDoc)
                 {
