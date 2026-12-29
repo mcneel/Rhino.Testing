@@ -24,18 +24,27 @@ Rhino.Testing will use `Rhino.Testing.Configs.xml` file to read `RhinoSystemDire
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <Settings>
-  <RhinoSystemDirectory>C:\Program Files\Rhino 8\System</RhinoSystemDirectory>
+  <RhinoSystemDirectory>C:\Program Files\Rhino 9\System</RhinoSystemDirectory>
 </Settings>
 ```
 
-Leave `RhinoSystemDirectory` empty to use the installed Rhino 8.
+On **macOS**, `RhinoSystemDirectory` is a Rhino `.app` bundle, not a `System` folder:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<Settings>
+  <RhinoSystemDirectory>/Applications/Rhino 9.app</RhinoSystemDirectory>
+</Settings>
+```
+
+Target `net10.0` for the macOS build of your test project (Rhino 9 runs on .NET 10), and note that `DYLD_LIBRARY_PATH` does not need to be set. Leaving `RhinoSystemDirectory` empty lets Rhino.Inside auto-discover an installed Rhino.
 
 A relative `RhinoSystemDirectory` starts at the config file.
 
 Paths in this file can use environment variables:
 
 ```xml
-<RhinoSystemDirectory>%ProgramFiles%\Rhino 8\System</RhinoSystemDirectory>
+<RhinoSystemDirectory>%ProgramFiles%\Rhino 9\System</RhinoSystemDirectory>
 ```
 
 When initializing Rhino, an empty headless document is created. You can disable this behaviour:
@@ -87,7 +96,7 @@ On Windows, Rhino runs without any windows by default. If your tests need its ma
 <WindowedRhino>true</WindowedRhino>
 ```
 
-This setting is for Windows only. On macOS, tests need Rhino 9 and its launcher (`UseRhinoTestingLauncher`), which always shows Rhino's window and ignores `WindowedRhino`. The launcher does nothing on Windows.
+This setting is for Windows only. On [macOS](#running-on-macos), the launcher always shows Rhino's window and ignores `WindowedRhino`. The launcher does nothing on Windows.
 
 `WindowedRhino` needs a [setup fixture](#using-setup-fixture) that runs on an STA thread. Do not use `RhinoTestFixtureAttribute` with it:
 
@@ -98,10 +107,18 @@ This setting is for Windows only. On macOS, tests need Rhino 9 and its launcher 
     }
 ```
 
+If your tests also run on macOS, use `Apartment` only in your Windows builds, because NUnit skips those tests on macOS.
+
 Specify Grasshopper to be loaded:
 
 ```xml
 <LoadGrasshopper>true</LoadGrasshopper>
+```
+
+Specify Grasshopper 2 to be loaded:
+
+```xml
+<LoadGrasshopper2>true</LoadGrasshopper2>
 ```
 
 Make sure this file is copied onto the build folder (where `Rhino.Testing.dll` exists):
@@ -133,6 +150,41 @@ XmlSerializer serializer = new XmlSerializer(typeof(MyTestSettings));
 var settings = Rhino.Testing.Configs.Deserialize<MyTestSettings>(serializer, settingsFile);
 
 ```
+
+### Running on macOS
+
+On macOS, Rhino has to be loaded on the main thread of the test program. This needs Rhino 9, a `net10.0` target, and `NUnit3TestAdapter` 6.0.1 or later.
+
+Add these to your project (.csproj):
+
+```xml
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <UseRhinoTestingLauncher>true</UseRhinoTestingLauncher>
+    <EnableNUnitRunner>true</EnableNUnitRunner>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+```
+
+Add a `global.json` to the root of your repository. It applies to every test project there, on Windows too:
+
+```json
+{
+  "test": { "runner": "Microsoft.Testing.Platform" }
+}
+```
+
+Then run your tests with the .NET 10 SDK or later:
+
+```
+dotnet test --solution MyTests.sln --framework net10.0
+```
+
+Differences from Windows:
+
+- Tests use the document that Rhino opens, so `CreateRhinoDoc` and `CreateRhinoView` are ignored.
+- Tests do not run on Rhino's main thread. Add `[InvokeOnUI]` to test methods that run commands, solve Grasshopper definitions or touch the UI, or macOS can end the whole run. Do not use it on async tests.
+- Listing tests also opens Rhino when a test class has `[RhinoTestFixture]`.
+- Do not use `[Apartment(ApartmentState.STA)]`. macOS does not support it, so NUnit skips those tests.
 
 ### Test Setup Fixture
 

@@ -1,6 +1,11 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <PropertyGroup>
-    <TargetFrameworks>net48;net7.0;net7.0-windows;net8.0;net8.0-windows;net10.0;net10.0-windows</TargetFrameworks>
+  <!-- Keep these the same as Rhino.Inside -->
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform(windows))">
+    <TargetFrameworks>net48;net9.0;net9.0-windows;net10.0;net10.0-windows</TargetFrameworks>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform(windows))">
+    <TargetFrameworks>net9.0;net10.0</TargetFrameworks>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -15,15 +20,15 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <RhinoTestingVersion>8.0.30</RhinoTestingVersion>
-    <RhinoInsideVersion>8.0.6-beta</RhinoInsideVersion>
-    <RhinoAPIVersion>8.0.23304.9001</RhinoAPIVersion>
+    <RhinoTestingVersion>9.0.10</RhinoTestingVersion>
+    <RhinoInsideVersion>9.0.26084.13070-beta</RhinoInsideVersion>
+    <RhinoAPIVersion>9.0.25350.305-wip</RhinoAPIVersion>
     <SourceDir>$(MSBuildThisFileDirectory)src\</SourceDir>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <CopyrightYear>2025</CopyrightYear>
     <RepositoryUrl>https://github.com/mcneel/Rhino.Testing.git</RepositoryUrl>
-    <PackageProjectUrl>https://github.com/mcneel/rhino.testing/tree/rhino-8.x</PackageProjectUrl>
-    <PackageReleaseNotes>https://github.com/mcneel/rhino.testing/blob/rhino-8.x/CHANGELOG.md</PackageReleaseNotes>
+    <PackageProjectUrl>https://github.com/mcneel/rhino.testing/tree/rhino-9.x</PackageProjectUrl>
+    <PackageReleaseNotes>https://github.com/mcneel/rhino.testing/blob/rhino-9.x/CHANGELOG.md</PackageReleaseNotes>
   </PropertyGroup>
 
   <PropertyGroup Condition="$(TargetFramework.EndsWith('windows'))">
@@ -31,9 +36,16 @@
     <UseWinForms>true</UseWinForms>
   </PropertyGroup>
 
+  <!-- Builds that can load Rhino on macOS -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <HasRhinoLauncher>true</HasRhinoLauncher>
+    <DefineConstants>$(DefineConstants);RHINO_LAUNCHER</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="NUnit" Version="3.*" />
-    <PackageReference Include="NUnit3TestAdapter" Version="4.*" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.*" Condition="'$(UseRhinoTestingLauncher)' != 'true'" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.2.0" Condition="'$(UseRhinoTestingLauncher)' == 'true'" />
     <PackageReference Include="coverlet.collector" Version="3.*">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
@@ -50,6 +62,13 @@
 
     <PackageReference Include="Grasshopper">
       <Version>$(RhinoAPIVersion)</Version>
+      <PrivateAssets>all</PrivateAssets>
+      <ExcludeAssets>runtime</ExcludeAssets>
+      <IncludeAssets>compile; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+
+    <PackageReference Include="Grasshopper2">
+      <Version>2.0.9225-wip.14825</Version>
       <PrivateAssets>all</PrivateAssets>
       <ExcludeAssets>runtime</ExcludeAssets>
       <IncludeAssets>compile; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

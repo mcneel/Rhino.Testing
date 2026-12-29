@@ -1,0 +1,31 @@
+<Project>
+  <!-- Adds the program that loads Rhino and runs the tests -->
+  <PropertyGroup Condition="'$(UseRhinoTestingLauncher)' == 'true'">
+    <GenerateTestingPlatformEntryPoint>false</GenerateTestingPlatformEntryPoint>
+    <GenerateProgramFile>false</GenerateProgramFile>
+    <_RhinoTestingProgramTemplate>$(MSBuildThisFileDirectory)RhinoTestingProgram.cs.txt</_RhinoTestingProgramTemplate>
+  </PropertyGroup>
+
+  <Target Name="_AddRhinoTestingProgram" BeforeTargets="BeforeCompile" Condition="'$(UseRhinoTestingLauncher)' == 'true'">
+    <Error Condition="'$(OutputType)' != 'Exe' or '$(EnableNUnitRunner)' != 'true'"
+           Text="UseRhinoTestingLauncher also needs OutputType set to Exe, and EnableNUnitRunner set to true with NUnit3TestAdapter 6.0.1 or later." />
+
+    <Error Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))"
+           Text="UseRhinoTestingLauncher needs net10.0 or later." />
+
+    <PropertyGroup>
+      <_RhinoTestingProgram>$(IntermediateOutputPath)RhinoTestingProgram.cs</_RhinoTestingProgram>
+    </PropertyGroup>
+
+    <!-- Has to be in the same namespace as the NUnit startup code -->
+    <WriteLinesToFile File="$(_RhinoTestingProgram)"
+                      Lines="$([System.IO.File]::ReadAllText('$(_RhinoTestingProgramTemplate)').Replace('_RootNamespace_', '$(RootNamespace)'))"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+
+    <ItemGroup>
+      <Compile Include="$(_RhinoTestingProgram)" />
+      <FileWrites Include="$(_RhinoTestingProgram)" />
+    </ItemGroup>
+  </Target>
+</Project>
