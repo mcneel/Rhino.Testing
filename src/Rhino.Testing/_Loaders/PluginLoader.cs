@@ -131,10 +131,8 @@ namespace Rhino.Testing
                                 : RhinoApp.GetPlugInObject("Grasshopper"))
                            ?? throw new RhinoInsideInitializationException("Failed getting grasshopper plugin instance");
 
-            if (ghObj.GetType().GetMethod("RunHeadless") is MethodInfo runHeadLess)
-                runHeadLess.Invoke(ghObj, null);
-            else
-                throw new RhinoInsideInitializationException("Failed loading grasshopper (Headless)");
+            // on .NET Framework this is a COM object, and GetMethod cannot find its methods
+            ghObj.GetType().InvokeMember("RunHeadless", BindingFlags.InvokeMethod, null, ghObj, null);
         }
 
         public static void LoadPlugins(IEnumerable<string> rhpPaths)
