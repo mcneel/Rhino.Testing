@@ -39,6 +39,8 @@ On **macOS**, `RhinoSystemDirectory` is a Rhino `.app` bundle, not a `System` fo
 
 Target `net10.0` for the macOS build of your test project (Rhino 9 runs on .NET 10), and note that `DYLD_LIBRARY_PATH` does not need to be set. Leaving `RhinoSystemDirectory` empty lets Rhino.Inside auto-discover an installed Rhino.
 
+A relative `RhinoSystemDirectory` starts at the config file.
+
 When initializing Rhino, an empty headless document is created. You can disable this behaviour:
 
 ```xml

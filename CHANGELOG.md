@@ -1,5 +1,8 @@
 # Change Log
 
+## [9.0.10-beta] - Unreleased
+- Fix relative `RhinoSystemDirectory` paths, which are relative to the config file again
+
 ## [9.0.9-beta] - 2026-12-22
 - macOS: fix loading Grasshopper, Grasshopper 2, and legacy IronPython plugins (they are pre-loaded during core startup, so `PlugIn.LoadPlugIn` returns Success with no plugin id; gate on the result instead of the id)
 - Fix a random failure at startup, when garbage collection closed the document created for the tests (RH-101755)
