@@ -130,15 +130,7 @@ var settings = Rhino.Testing.Configs.Deserialize<MyTestSettings>(serializer, set
 
 On macOS, Rhino has to be loaded on the main thread of the test program. This needs Rhino 9, a `net10.0` target, and `NUnit3TestAdapter` 6.0.1 or later.
 
-Add these to your project (.csproj):
-
-```xml
-  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
-    <UseRhinoTestingLauncher>true</UseRhinoTestingLauncher>
-    <EnableNUnitRunner>true</EnableNUnitRunner>
-    <OutputType>Exe</OutputType>
-  </PropertyGroup>
-```
+Rhino.Testing sets this up for you with its own launcher, which runs Rhino with its window visible. To use your own startup code instead, set `UseRhinoTestingLauncher` to `false` in your project (.csproj).
 
 Add a `global.json` to the root of your repository. It applies to every test project there, on Windows too:
 

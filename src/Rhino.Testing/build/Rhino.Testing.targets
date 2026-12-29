@@ -6,12 +6,9 @@
     <_RhinoTestingProgramTemplate>$(MSBuildThisFileDirectory)RhinoTestingProgram.cs.txt</_RhinoTestingProgramTemplate>
   </PropertyGroup>
 
-  <Target Name="_AddRhinoTestingProgram" BeforeTargets="BeforeCompile" Condition="'$(UseRhinoTestingLauncher)' == 'true'">
-    <Error Condition="'$(OutputType)' != 'Exe' or '$(EnableNUnitRunner)' != 'true'"
-           Text="UseRhinoTestingLauncher also needs OutputType set to Exe, and EnableNUnitRunner set to true with NUnit3TestAdapter 6.0.1 or later." />
-
-    <Error Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))"
-           Text="UseRhinoTestingLauncher needs net10.0 or later." />
+  <Target Name="_AddRhinoTestingProgram" BeforeTargets="BeforeCompile" Condition="'$(UseRhinoTestingLauncher)' == 'true' and '$(OutputType)' == 'Exe' and '$(IsTestProject)' == 'true'">
+    <Error Condition="'$(IsTestingPlatformApplication)' != 'true'"
+           Text="Testing with Rhino on macOS needs NUnit3TestAdapter 6.0.1 or later, and EnableNUnitRunner not set to false. To use your own startup code, set UseRhinoTestingLauncher to false." />
 
     <PropertyGroup>
       <_RhinoTestingProgram>$(IntermediateOutputPath)RhinoTestingProgram.cs</_RhinoTestingProgram>

@@ -1,7 +1,7 @@
 # Change Log
 
 ## [9.0.10-beta] - Unreleased
-- macOS: add a launcher that runs Rhino with its UI on the main thread and the tests beside it (set `UseRhinoTestingLauncher`)
+- macOS: add a launcher that runs Rhino with its UI on the main thread and the tests beside it (set `UseRhinoTestingLauncher` to `false` to turn it off)
 - Use the same frameworks as Rhino.Inside: add .NET 10, drop .NET 8
 - Add `InvokeOnUI` attribute to run a test on Rhino's main thread
 - macOS: set up Eto for the current platform instead of always WPF

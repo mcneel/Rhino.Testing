@@ -9,7 +9,6 @@ namespace Rhino.Testing
 {
     /// <summary>
     /// Loads Rhino into the test program and runs the tests with it.
-    /// Set UseRhinoTestingLauncher in the test project to use it.
     /// </summary>
     public abstract class RhinoLauncher
     {

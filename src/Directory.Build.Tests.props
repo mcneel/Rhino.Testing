@@ -4,13 +4,12 @@
     <TargetFrameworks>net48;net9.0-windows;net10.0-windows</TargetFrameworks>
   </PropertyGroup>
 
-  <!-- Load Rhino into the test program on macOS -->
+  <!-- The launcher needs .NET 10 -->
   <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
     <TargetFrameworks>net10.0</TargetFrameworks>
-    <OutputType>Exe</OutputType>
-    <EnableNUnitRunner>true</EnableNUnitRunner>
-    <UseRhinoTestingLauncher>true</UseRhinoTestingLauncher>
   </PropertyGroup>
 
+  <!-- Projects that use the package get these automatically -->
+  <Import Project="$(MSBuildThisFileDirectory)Rhino.Testing\build\Rhino.Testing.props" Condition="'$(HasRhinoLauncher)' == 'true'" />
   <Import Project="$(MSBuildThisFileDirectory)Rhino.Testing\build\Rhino.Testing.targets" />
 </Project>
