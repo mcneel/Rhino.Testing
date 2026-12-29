@@ -33,19 +33,23 @@ namespace Rhino.Testing
                 return;
             }
 
-            // Do not require the RhinoSystemDir to be set, as the RhinoInside resolver can find Rhino in the "vanilla" installation locations.
-            if (string.IsNullOrEmpty(Configs.Current.RhinoSystemDir) || !Directory.Exists(Configs.Current.RhinoSystemDir))
-                RhinoInside.Resolver.Initialize();
-            else
+#if RHINO_LAUNCHER
+            if (RhinoLauncher.Current != null)
             {
-                if (!Directory.Exists(Configs.Current.RhinoSystemDir))
-                {
-                    throw new DirectoryNotFoundException(Configs.Current.RhinoSystemDir);
-                }
-                RhinoInside.Resolver.Initialize(Configs.Current.RhinoSystemDir);
+                TestContext.WriteLine("Waiting for rhino to start");
+                InvokeOnUI(LoadPlugins);
+                s_initd = true;
+                return;
+            }
+#endif
+
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+            {
+                // written right away, since a crash would lose normal test output
+                TestContext.Progress.WriteLine("Loading Rhino without the Rhino.Testing launcher, which can crash on macOS. To use it, target net10.0 and do not set UseRhinoTestingLauncher or EnableNUnitRunner to false.");
             }
 
-            Configs.Current.RhinoSystemDir = RhinoInside.Resolver.RhinoSystemDirectory;
+            InitializeResolver();
 
             TestContext.WriteLine("Loading rhino core");
             RhinoCoreLoader.LoadCore(
@@ -54,12 +58,71 @@ namespace Rhino.Testing
                 windowed: Configs.Current.WindowedRhino
                 );
 
-            if (Configs.Current.LoadGrasshopper || Configs.Current.LoadEto)
+            LoadPlugins();
+
+            s_initd = true;
+        }
+
+        public static void InitializeResolver()
+        {
+            // Do not require the RhinoSystemDir to be set, as the RhinoInside resolver can find Rhino in the "vanilla" installation locations.
+            if (Directory.Exists(Configs.Current.RhinoSystemDir))
+                RhinoInside.Resolver.Initialize(Configs.Current.RhinoSystemDir);
+            else
+                RhinoInside.Resolver.Initialize();
+
+            Configs.Current.RhinoSystemDir = RhinoInside.Resolver.RhinoSystemDirectory;
+        }
+
+        /// <summary>
+        /// Runs the action on Rhino's UI thread when needed.
+        /// </summary>
+        public static void InvokeOnUI(Action action)
+        {
+#if RHINO_LAUNCHER
+            if (RhinoLauncher.Current != null)
+            {
+                RhinoLauncher.Current.InvokeOnUI(action);
+                return;
+            }
+#endif
+
+            action();
+        }
+
+        /// <summary>
+        /// Runs the function on Rhino's UI thread when needed, and returns its result.
+        /// </summary>
+        public static T InvokeOnUI<T>(Func<T> func)
+        {
+            T result = default;
+            InvokeOnUI(() => { result = func(); });
+            return result;
+        }
+
+        public static void TearDown()
+        {
+#if RHINO_LAUNCHER
+            // the launcher closes Rhino
+            if (RhinoLauncher.Current != null)
+            {
+                return;
+            }
+#endif
+
+            RhinoCoreLoader.DisposeCore();
+            s_inRhino = false;
+            s_initd = false;
+        }
+
+        static void LoadPlugins()
+        {
+            if (Configs.Current.LoadGrasshopper || Configs.Current.LoadGrasshopper2 || Configs.Current.LoadEto)
             {
                 RhinoCoreLoader.LoadEto();
             }
 
-            if (Configs.Current.LoadGrasshopper || Configs.Current.LoadRDK)
+            if (Configs.Current.LoadGrasshopper || Configs.Current.LoadGrasshopper2 || Configs.Current.LoadRDK)
             {
                 PluginLoader.LoadRDK();
             }
@@ -79,14 +142,10 @@ namespace Rhino.Testing
                 PluginLoader.LoadGrasshopper();
             }
 
-            s_initd = true;
-        }
-
-        public static void TearDown()
-        {
-            RhinoCoreLoader.DisposeCore();
-            s_inRhino = false;
-            s_initd = false;
+            if (Configs.Current.LoadGrasshopper2)
+            {
+                PluginLoader.LoadGrasshopper2();
+            }
         }
     }
 }

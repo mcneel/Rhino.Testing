@@ -10,7 +10,8 @@
     <Description>NUnit dotnet testing library for Rhino3D&gt;8</Description>
     <PackageIcon>icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <NoWarn>$(NoWarn);CA1510</NoWarn>
+    <NoWarn>$(NoWarn);CA1031;CA1510</NoWarn>
+    <NoWarn>$(NoWarn);SYSLIB1054</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -27,6 +28,13 @@
   <ItemGroup>
     <None Include="$(SourceDir)..\..\README.md" Pack="true" PackagePath="" />
     <None Include="$(SourceDir)..\..\art\icon.png" Pack="true" PackagePath="" />
+    <!-- Only net10.0 has the launcher. The empty file keeps the others out of net10.0-windows -->
+    <None Include="build\*" Pack="true" PackagePath="build\net10.0" />
+    <None Include="build\windows\_._" Pack="true" PackagePath="build\net10.0-windows7.0" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(HasRhinoLauncher)' != 'true'">
+    <Compile Remove="_Launchers\**" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,15 @@
+<Project>
+  <!-- Rhino on Windows needs the Windows desktop frameworks -->
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <TargetFrameworks>net48;net9.0-windows;net10.0-windows</TargetFrameworks>
+  </PropertyGroup>
+
+  <!-- The launcher needs .NET 10 -->
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <TargetFrameworks>net10.0</TargetFrameworks>
+  </PropertyGroup>
+
+  <!-- Projects that use the package get these automatically -->
+  <Import Project="$(MSBuildThisFileDirectory)Rhino.Testing\build\Rhino.Testing.props" Condition="'$(HasRhinoLauncher)' == 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)Rhino.Testing\build\Rhino.Testing.targets" />
+</Project>

@@ -50,6 +50,9 @@ namespace Rhino.Testing
         [XmlElement]
         public bool LoadGrasshopper { get; set; } = false;
 
+        [XmlElement]
+        public bool LoadGrasshopper2 { get; set; } = false;
+
         /// <summary>
         /// Creates Rhino's main window, hidden, instead of running without one. Windows only.
         /// </summary>

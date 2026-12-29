@@ -13,6 +13,9 @@ namespace Rhino.Testing
     {
         public static string GetRHPPath(string rhpPath)
         {
+            // Normalize path separators for cross-platform compatibility
+            rhpPath = rhpPath.Replace('\\', Path.DirectorySeparatorChar);
+
             string rhp = Path.Combine(Configs.Current.RhinoSystemDir, rhpPath);
             if (File.Exists(rhp))
             {
@@ -59,6 +62,10 @@ namespace Rhino.Testing
             {
                 rdkRhp = GetRHPPath(@"Plug-ins\rdk.rhp");
                 Rhino.PlugIns.PlugIn.LoadPlugIn(rdkRhp, out Guid _);
+            }
+            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+            {
+                //skip for now
             }
             else
                 throw new RhinoInsideInitializationException("Failed loading rdk plugin");
@@ -115,7 +122,7 @@ namespace Rhino.Testing
                 rhpPath = GetRHPPath("RhCore.framework/Versions/A/Resources/ManagedPlugIns/GrasshopperPlugin.rhp/GrasshopperPlugin.rhp");
                 res = PlugIns.PlugIn.LoadPlugIn(rhpPath, out ghId);
             }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) || RuntimeInformation.IsOSPlatform(OSPlatform.Linux) )
             {
                 rhpPath = GetRHPPath(@"Plug-ins\Grasshopper\GrasshopperPlugin.rhp");
                 res = PlugIns.PlugIn.LoadPlugIn(rhpPath, out ghId);
@@ -135,6 +142,35 @@ namespace Rhino.Testing
             ghObj.GetType().InvokeMember("RunHeadless", BindingFlags.InvokeMethod, null, ghObj, null);
         }
 
+        public static void LoadGrasshopper2()
+        {
+            TestContext.WriteLine("Loading grasshopper 2");
+
+            string rhpPath;
+            PlugIns.LoadPlugInResult res = PlugIns.LoadPlugInResult.ErrorUnknown;
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+            {
+                rhpPath = GetRHPPath("RhCore.framework/Versions/A/Resources/ManagedPlugIns/Grasshopper2Plugin.rhp/Grasshopper2Plugin.rhp");
+                res = PlugIns.PlugIn.LoadPlugIn(rhpPath, out Guid _);
+            }
+            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                string target = GetTargetFrameworkTag();
+                rhpPath = GetRHPPath($@"Plug-ins\Grasshopper2\{target}\Grasshopper2Plugin.rhp");
+                res = PlugIns.PlugIn.LoadPlugIn(rhpPath, out Guid _);
+            }
+
+            if (PlugIns.LoadPlugInResult.Success == res)
+            {
+                // force gh2 to load all its plugins
+                Grasshopper2.Framework.PluginServer.LoadAllScopedPlugins();
+            }
+            else
+            {
+                throw new RhinoInsideInitializationException("Failed loading grasshopper 2 plugin");
+            }
+        }
+
         public static void LoadPlugins(IEnumerable<string> rhpPaths)
         {
             foreach (var rhpPath in rhpPaths)
@@ -149,6 +185,14 @@ namespace Rhino.Testing
                     throw new RhinoInsideInitializationException($"Failed loading plugin: {fullPath}");
                 }
             }
+        }
+
+        static string GetTargetFrameworkTag()
+        {
+            // FIXME:
+            // this needs to be smarter I think
+            int major = Environment.Version.Major;
+            return major >= 5 ? "net8.0" : "net48";
         }
     }
 }
