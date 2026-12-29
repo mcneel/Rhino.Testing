@@ -13,7 +13,7 @@ namespace Rhino.Testing.Fixtures
             if (ghaPaths is null)
                 throw new ArgumentNullException(nameof(ghaPaths));
 
-            Rhino.Testing.Grasshopper.GH1Loader.LoadGHA(ghaPaths);
+            RhinoCore.InvokeOnUI(() => Rhino.Testing.Grasshopper.GH1Loader.LoadGHA(ghaPaths));
         }
 
         protected static Configs Configs => Configs.Current;
