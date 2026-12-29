@@ -1,6 +1,7 @@
 # Change Log
 
 ## [9.0.10-beta] - Unreleased
+- Use the same frameworks as Rhino.Inside: add .NET 10, drop .NET 8
 - Fix relative `RhinoSystemDirectory` paths, which are relative to the config file again
 
 ## [9.0.9-beta] - 2026-12-22
