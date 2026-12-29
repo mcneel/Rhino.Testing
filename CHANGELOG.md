@@ -1,6 +1,7 @@
 # Change Log
 
 ## [8.0.30-beta] - Unreleased
+- Add `WindowedRhino` to test with Rhino's main window, which stays hidden
 - Paths in the config file can use environment variables, like `%ProgramFiles%`
 
 ## [8.0.29-beta] - Unreleased
