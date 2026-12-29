@@ -39,11 +39,11 @@ jobs:
       - name: Build
         run: dotnet build -c Release Rhino.Testing.sln
 
-      - name: Install Rhino WIP
-        uses: mcneel/setup-rhino3d@v2
+      - name: Install Rhino 9
+        uses: mcneel/setup-rhino3d@v4
         id: setup_rhino
         with:
-          release-version: wip
+          major-version: 9
           email-address: ${{ secrets.EMAIL_ADDRESS }}
 
       - name: Run Tests (net48)
@@ -53,6 +53,10 @@ jobs:
       - name: Run Tests (net9.0-windows)
         shell: pwsh
         run: dotnet test --framework net9.0-windows
+
+      - name: Run Tests (net10.0-windows)
+        shell: pwsh
+        run: dotnet test --framework net10.0-windows
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -76,10 +80,10 @@ jobs:
       - name: Build
         run: dotnet build -c Release Rhino.Testing.sln
 
-      - name: Install Rhino WIP
-        uses: mcneel/setup-rhino3d@v2
+      - name: Install Rhino 9
+        uses: mcneel/setup-rhino3d@v4
         with:
-          release-version: wip
+          major-version: 9
           email-address: ${{ secrets.EMAIL_ADDRESS }}
 
       - name: Run Tests (net10.0)
