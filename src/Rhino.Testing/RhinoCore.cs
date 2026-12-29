@@ -43,6 +43,12 @@ namespace Rhino.Testing
             }
 #endif
 
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+            {
+                // written right away, since a crash would lose normal test output
+                TestContext.Progress.WriteLine("Loading Rhino without the Rhino.Testing launcher, which can crash on macOS. To use it, target net10.0 and do not set UseRhinoTestingLauncher or EnableNUnitRunner to false.");
+            }
+
             InitializeResolver();
 
             TestContext.WriteLine("Loading rhino core");

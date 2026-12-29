@@ -1,0 +1,7 @@
+<Project>
+  <!-- Rhino on macOS has to be on the main thread. The launcher does that, and needs NUnit's own runner -->
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <UseRhinoTestingLauncher>true</UseRhinoTestingLauncher>
+    <EnableNUnitRunner>true</EnableNUnitRunner>
+  </PropertyGroup>
+</Project>
