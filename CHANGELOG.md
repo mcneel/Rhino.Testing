@@ -1,5 +1,10 @@
 # Change Log
 
+## [8.0.29-beta] - Unreleased
+- Add .NET 10, the default in Rhino 8.36 and later
+- Find the installed Rhino when `RhinoSystemDirectory` is not set in the config file
+- Fix a random failure at startup, when garbage collection closed the document created for the tests (RH-101755)
+
 ## [8.0.28-beta] - 2025-05-12
 - Resolver bug fixes
 
