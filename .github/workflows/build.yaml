@@ -1,4 +1,4 @@
-name: Build
+name: Build & Release
 on:
   pull_request:
     branches: [ 'rhino-8.x' ]
