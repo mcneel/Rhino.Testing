@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
 
 using NUnit.Framework;
 
@@ -59,10 +60,18 @@ namespace Rhino.Testing
 
         public static void LoadEto()
         {
+            bool isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+
+            // a Rhino with its UI has already set Eto up, and replacing it would break that UI
+            if (!isWindows && Eto.Platform.Instance != null)
+            {
+                return;
+            }
+
             TestContext.WriteLine("Loading eto platform");
 
             Eto.Platform.AllowReinitialize = true;
-            Eto.Platform.Initialize(Eto.Platforms.Wpf);
+            Eto.Platform.Initialize(isWindows ? Eto.Platform.Get(Eto.Platforms.Wpf) : Eto.Platform.Detect);
         }
 
         public static void DisposeCore()
