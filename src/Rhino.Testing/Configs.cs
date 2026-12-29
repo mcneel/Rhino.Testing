@@ -81,11 +81,14 @@ namespace Rhino.Testing
             {
                 Current = Deserialize<Configs>(new XmlSerializer(typeof(Configs)), cfgFile);
 
-                if (Path.IsPathRooted(Current.RhinoSystemDir))
+                if (string.IsNullOrEmpty(Current.RhinoSystemDir) || Path.IsPathRooted(Current.RhinoSystemDir))
                 {
                     return;
                 }
 
+                Current.RhinoSystemDir = Path.GetFullPath(
+                        Path.Combine(Path.GetDirectoryName(cfgFile), Current.RhinoSystemDir)
+                    );
             }
         }
 

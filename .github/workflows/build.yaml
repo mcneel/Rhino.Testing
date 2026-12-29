@@ -1,4 +1,4 @@
-name: Build
+name: Build & Release
 on:
   pull_request:
     branches: [ 'rhino-9.x' ]
@@ -24,10 +24,12 @@ jobs:
         with:
           token: ${{ steps.my-app.outputs.token }}
 
-      - name: Install dotnet 9.0
+      - name: Install dotnet 9.0 and 10.0
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: |
+            9.0.x
+            10.0.x
 
       - name: Checkout code
         uses: actions/checkout@v4
@@ -37,11 +39,11 @@ jobs:
       - name: Build
         run: dotnet build -c Release Rhino.Testing.sln
 
-      - name: Install Rhino WIP
-        uses: mcneel/setup-rhino3d@v2
+      - name: Install Rhino 9
+        uses: mcneel/setup-rhino3d@v4
         id: setup_rhino
         with:
-          release-version: wip
+          major-version: 9
           email-address: ${{ secrets.EMAIL_ADDRESS }}
 
       - name: Run Tests (net48)
@@ -52,11 +54,45 @@ jobs:
         shell: pwsh
         run: dotnet test --framework net9.0-windows
 
+      - name: Run Tests (net10.0-windows)
+        shell: pwsh
+        run: dotnet test --framework net10.0-windows
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: rhinotesting-nupkg
           path: src/build/*.nupkg
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Install dotnet 10.0
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Build
+        run: dotnet build -c Release Rhino.Testing.sln
+
+      # disabled: Rhino on macOS ignores RHINO_TOKEN, so it has no license here
+      - name: Install Rhino 9
+        if: false
+        uses: mcneel/setup-rhino3d@v4
+        with:
+          major-version: 9
+          email-address: ${{ secrets.EMAIL_ADDRESS }}
+
+      - name: Run Tests (net10.0)
+        if: false
+        run: |
+          echo '{ "test": { "runner": "Microsoft.Testing.Platform" } }' > global.json
+          dotnet test --solution Rhino.Testing.sln -c Release --framework net10.0 --no-build
 
   publish:
     needs: [ build ]
