@@ -1,4 +1,9 @@
 <Project>
+  <!-- Rhino on Windows needs the Windows desktop frameworks -->
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <TargetFrameworks>net48;net9.0-windows;net10.0-windows</TargetFrameworks>
+  </PropertyGroup>
+
   <!-- Load Rhino into the test program on macOS -->
   <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
     <TargetFrameworks>net10.0</TargetFrameworks>
