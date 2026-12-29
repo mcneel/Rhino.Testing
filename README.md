@@ -28,6 +28,10 @@ Rhino.Testing will use `Rhino.Testing.Configs.xml` file to read `RhinoSystemDire
 </Settings>
 ```
 
+Leave `RhinoSystemDirectory` empty to use the installed Rhino 8.
+
+A relative `RhinoSystemDirectory` starts at the config file.
+
 When initializing Rhino, an empty headless document is created. You can disable this behaviour:
 
 ```xml

@@ -84,23 +84,19 @@ namespace Rhino.Testing
 
             string rhpPath;
             PlugIns.LoadPlugInResult res = PlugIns.LoadPlugInResult.ErrorUnknown;
-            Guid rpyId = Guid.Empty;
             if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
             {
                 rhpPath = GetRHPPath("RhCore.framework/Versions/A/Resources/ManagedPlugIns/RhinoDLR_Python.rhp/RhinoDLR_Python.rhp");
-                res = PlugIns.PlugIn.LoadPlugIn(rhpPath, out rpyId);
+                res = PlugIns.PlugIn.LoadPlugIn(rhpPath, out Guid _);
             }
             else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
                 rhpPath = GetRHPPath(@"Plug-ins\IronPython\RhinoDLR_Python.rhp");
-                res = PlugIns.PlugIn.LoadPlugIn(rhpPath, out rpyId);
+                res = PlugIns.PlugIn.LoadPlugIn(rhpPath, out Guid _);
             }
 
-            if (Guid.Empty == rpyId)
-            {
-                throw new RhinoInsideInitializationException("Failed loading legacy ironpython plugin (missing plugin id)");
-            }
-
+            // On macOS, validated plugins may already be loaded during core startup, so LoadPlugIn
+            // reports Success with no plugin id - gate on the result, not the id.
             if (PlugIns.LoadPlugInResult.Success != res)
             {
                 throw new RhinoInsideInitializationException("Failed loading legacy ironpython plugin");
@@ -125,24 +121,18 @@ namespace Rhino.Testing
                 res = PlugIns.PlugIn.LoadPlugIn(rhpPath, out ghId);
             }
 
-            if (Guid.Empty == ghId)
-            {
-                throw new RhinoInsideInitializationException("Failed loading grasshopper plugin (missing plugin id)");
-            }
-
-            if (PlugIns.LoadPlugInResult.Success == res)
-            {
-                object ghObj = RhinoApp.GetPlugInObject(ghId) ?? throw new RhinoInsideInitializationException("Failed getting grasshopper plugin instance");
-
-                if (ghObj.GetType().GetMethod("RunHeadless") is MethodInfo runHeadLess)
-                    runHeadLess.Invoke(ghObj, null);
-                else
-                    throw new RhinoInsideInitializationException("Failed loading grasshopper (Headless)");
-            }
-            else
+            if (PlugIns.LoadPlugInResult.Success != res)
             {
                 throw new RhinoInsideInitializationException("Failed loading grasshopper plugin");
             }
+
+            object ghObj = (ghId != Guid.Empty
+                                ? RhinoApp.GetPlugInObject(ghId)
+                                : RhinoApp.GetPlugInObject("Grasshopper"))
+                           ?? throw new RhinoInsideInitializationException("Failed getting grasshopper plugin instance");
+
+            // on .NET Framework this is a COM object, and GetMethod cannot find its methods
+            ghObj.GetType().InvokeMember("RunHeadless", BindingFlags.InvokeMethod, null, ghObj, null);
         }
 
         public static void LoadPlugins(IEnumerable<string> rhpPaths)

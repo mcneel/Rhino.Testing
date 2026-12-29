@@ -1,4 +1,4 @@
-name: Build
+name: Build & Release
 on:
   pull_request:
     branches: [ 'rhino-8.x' ]
@@ -19,26 +19,32 @@ jobs:
           private_key: ${{ secrets.MERGE_DOWN_APP_PRIVATE_KEY }}
 
       - name: Enable Auto-Merge
+        if: (github.event_name == 'pull_request')
         uses: kenhowardpdx/auto-merge-action@v1
         with:
           token: ${{ steps.my-app.outputs.token }}
 
-      - name: Install dotnet 8.0
+      - name: Install dotnet 7.0, 8.0 and 10.0
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: |
+            7.0.x
+            8.0.x
+            10.0.x
 
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          lfs: true
 
       - name: Build
         run: dotnet build -c Release Rhino.Testing.sln
 
-      - name: Install Rhino
-        uses: mcneel/setup-rhino3d@v2
+      - name: Install Rhino 8
+        uses: mcneel/setup-rhino3d@v4
         id: setup_rhino
         with:
-          release-version: latest
+          major-version: 8
           email-address: ${{ secrets.EMAIL_ADDRESS }}
 
       - name: Run Tests (net48)
@@ -49,14 +55,13 @@ jobs:
         shell: pwsh
         run: dotnet test --framework net8.0-windows
 
-      - name: Install dotnet 7.0
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '7.0.x'
-
       - name: Run Tests (net7.0-windows)
         shell: pwsh
         run: dotnet test --framework net7.0-windows
+
+      - name: Run Tests (net10.0-windows)
+        shell: pwsh
+        run: dotnet test --framework net10.0-windows
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4

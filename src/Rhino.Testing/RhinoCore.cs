@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Diagnostics;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 
 using NUnit.Framework;
 
@@ -22,8 +23,8 @@ namespace Rhino.Testing
             {
                 return;
             }
-
-            s_inRhino = Process.GetCurrentProcess().ProcessName.Equals("Rhino", StringComparison.OrdinalIgnoreCase);
+            var rhinoProcessName = RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "Rhinoceros" : "Rhino";
+            s_inRhino = Process.GetCurrentProcess().ProcessName.Equals(rhinoProcessName, StringComparison.OrdinalIgnoreCase);
             if (s_inRhino)
             {
                 TestContext.WriteLine("Configuring rhino process");
@@ -32,12 +33,18 @@ namespace Rhino.Testing
                 return;
             }
 
-            if (!Directory.Exists(Configs.Current.RhinoSystemDir))
+            // Do not require the RhinoSystemDir to be set, as the RhinoInside resolver can find Rhino in the "vanilla" installation locations.
+            if (string.IsNullOrEmpty(Configs.Current.RhinoSystemDir) || !Directory.Exists(Configs.Current.RhinoSystemDir))
+                RhinoInside.Resolver.Initialize();
+            else
             {
-                throw new DirectoryNotFoundException(Configs.Current.RhinoSystemDir);
+                if (!Directory.Exists(Configs.Current.RhinoSystemDir))
+                {
+                    throw new DirectoryNotFoundException(Configs.Current.RhinoSystemDir);
+                }
+                RhinoInside.Resolver.Initialize(Configs.Current.RhinoSystemDir);
             }
 
-            RhinoInside.Resolver.Initialize(Configs.Current.RhinoSystemDir);
             Configs.Current.RhinoSystemDir = RhinoInside.Resolver.RhinoSystemDirectory;
 
             TestContext.WriteLine("Loading rhino core");
