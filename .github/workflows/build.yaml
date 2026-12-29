@@ -24,10 +24,12 @@ jobs:
         with:
           token: ${{ steps.my-app.outputs.token }}
 
-      - name: Install dotnet 9.0
+      - name: Install dotnet 9.0 and 10.0
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: |
+            9.0.x
+            10.0.x
 
       - name: Checkout code
         uses: actions/checkout@v4
