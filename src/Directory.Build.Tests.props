@@ -1,0 +1,11 @@
+<Project>
+  <!-- Load Rhino into the test program on macOS -->
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <TargetFrameworks>net10.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <EnableNUnitRunner>true</EnableNUnitRunner>
+    <UseRhinoTestingLauncher>true</UseRhinoTestingLauncher>
+  </PropertyGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)Rhino.Testing\build\Rhino.Testing.targets" />
+</Project>

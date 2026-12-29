@@ -126,6 +126,41 @@ var settings = Rhino.Testing.Configs.Deserialize<MyTestSettings>(serializer, set
 
 ```
 
+### Running on macOS
+
+On macOS, Rhino has to be loaded on the main thread of the test program. This needs Rhino 9, a `net10.0` target, and `NUnit3TestAdapter` 6.0.1 or later.
+
+Add these to your project (.csproj):
+
+```xml
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <UseRhinoTestingLauncher>true</UseRhinoTestingLauncher>
+    <EnableNUnitRunner>true</EnableNUnitRunner>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+```
+
+Add a `global.json` to the root of your repository. It applies to every test project there, on Windows too:
+
+```json
+{
+  "test": { "runner": "Microsoft.Testing.Platform" }
+}
+```
+
+Then run your tests with the .NET 10 SDK or later:
+
+```
+dotnet test --solution MyTests.sln --framework net10.0
+```
+
+Differences from Windows:
+
+- Tests use the document that Rhino opens, so `CreateRhinoDoc` and `CreateRhinoView` are ignored.
+- Tests do not run on Rhino's main thread. Add `[InvokeOnUI]` to test methods that run commands, solve Grasshopper definitions or touch the UI, or macOS can end the whole run. Do not use it on async tests.
+- Listing tests also opens Rhino when a test class has `[RhinoTestFixture]`.
+- Do not use `[Apartment(ApartmentState.STA)]`. macOS does not support it, so NUnit skips those tests.
+
 ### Test Setup Fixture
 
 There are two ways to ensure Rhino is loaded and ready before your tests are executed:

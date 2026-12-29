@@ -10,7 +10,8 @@
     <Description>NUnit dotnet testing library for Rhino3D&gt;8</Description>
     <PackageIcon>icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <NoWarn>$(NoWarn);CA1510</NoWarn>
+    <NoWarn>$(NoWarn);CA1031;CA1510</NoWarn>
+    <NoWarn>$(NoWarn);SYSLIB1054</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -27,6 +28,11 @@
   <ItemGroup>
     <None Include="$(SourceDir)..\..\README.md" Pack="true" PackagePath="" />
     <None Include="$(SourceDir)..\..\art\icon.png" Pack="true" PackagePath="" />
+    <None Include="build\**" Pack="true" PackagePath="build" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(HasRhinoLauncher)' != 'true'">
+    <Compile Remove="_Launchers\**" />
   </ItemGroup>
 
   <ItemGroup>

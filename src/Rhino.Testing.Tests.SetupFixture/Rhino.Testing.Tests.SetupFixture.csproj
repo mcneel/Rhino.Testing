@@ -1,5 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\Directory.Build.Tests.props" />
+
   <PropertyGroup>
+    <!-- Avoids a clash with the SetupFixture class -->
+    <RootNamespace>Rhino.Testing.Tests</RootNamespace>
     <IsPackable>false</IsPackable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

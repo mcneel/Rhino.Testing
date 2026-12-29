@@ -33,19 +33,17 @@ namespace Rhino.Testing
                 return;
             }
 
-            // Do not require the RhinoSystemDir to be set, as the RhinoInside resolver can find Rhino in the "vanilla" installation locations.
-            if (string.IsNullOrEmpty(Configs.Current.RhinoSystemDir) || !Directory.Exists(Configs.Current.RhinoSystemDir))
-                RhinoInside.Resolver.Initialize();
-            else
+#if RHINO_LAUNCHER
+            if (RhinoLauncher.Current != null)
             {
-                if (!Directory.Exists(Configs.Current.RhinoSystemDir))
-                {
-                    throw new DirectoryNotFoundException(Configs.Current.RhinoSystemDir);
-                }
-                RhinoInside.Resolver.Initialize(Configs.Current.RhinoSystemDir);
+                TestContext.WriteLine("Waiting for rhino to start");
+                InvokeOnUI(LoadPlugins);
+                s_initd = true;
+                return;
             }
+#endif
 
-            Configs.Current.RhinoSystemDir = RhinoInside.Resolver.RhinoSystemDirectory;
+            InitializeResolver();
 
             TestContext.WriteLine("Loading rhino core");
             RhinoCoreLoader.LoadCore(
@@ -53,6 +51,65 @@ namespace Rhino.Testing
                 createView: Configs.Current.CreateRhinoView
                 );
 
+            LoadPlugins();
+
+            s_initd = true;
+        }
+
+        public static void InitializeResolver()
+        {
+            // Do not require the RhinoSystemDir to be set, as the RhinoInside resolver can find Rhino in the "vanilla" installation locations.
+            if (Directory.Exists(Configs.Current.RhinoSystemDir))
+                RhinoInside.Resolver.Initialize(Configs.Current.RhinoSystemDir);
+            else
+                RhinoInside.Resolver.Initialize();
+
+            Configs.Current.RhinoSystemDir = RhinoInside.Resolver.RhinoSystemDirectory;
+        }
+
+        /// <summary>
+        /// Runs the action on Rhino's UI thread when needed.
+        /// </summary>
+        public static void InvokeOnUI(Action action)
+        {
+#if RHINO_LAUNCHER
+            if (RhinoLauncher.Current != null)
+            {
+                RhinoLauncher.Current.InvokeOnUI(action);
+                return;
+            }
+#endif
+
+            action();
+        }
+
+        /// <summary>
+        /// Runs the function on Rhino's UI thread when needed, and returns its result.
+        /// </summary>
+        public static T InvokeOnUI<T>(Func<T> func)
+        {
+            T result = default;
+            InvokeOnUI(() => { result = func(); });
+            return result;
+        }
+
+        public static void TearDown()
+        {
+#if RHINO_LAUNCHER
+            // the launcher closes Rhino
+            if (RhinoLauncher.Current != null)
+            {
+                return;
+            }
+#endif
+
+            RhinoCoreLoader.DisposeCore();
+            s_inRhino = false;
+            s_initd = false;
+        }
+
+        static void LoadPlugins()
+        {
             if (Configs.Current.LoadGrasshopper || Configs.Current.LoadGrasshopper2 || Configs.Current.LoadEto)
             {
                 RhinoCoreLoader.LoadEto();
@@ -82,15 +139,6 @@ namespace Rhino.Testing
             {
                 PluginLoader.LoadGrasshopper2();
             }
-
-            s_initd = true;
-        }
-
-        public static void TearDown()
-        {
-            RhinoCoreLoader.DisposeCore();
-            s_inRhino = false;
-            s_initd = false;
         }
     }
 }

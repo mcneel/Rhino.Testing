@@ -1,4 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\Directory.Build.Tests.props" />
+
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <ImplicitUsings>enable</ImplicitUsings>

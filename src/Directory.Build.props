@@ -20,7 +20,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <RhinoTestingVersion>9.0.9</RhinoTestingVersion>
+    <RhinoTestingVersion>9.0.10</RhinoTestingVersion>
     <RhinoInsideVersion>9.0.26084.13070-beta</RhinoInsideVersion>
     <RhinoAPIVersion>9.0.25350.305-wip</RhinoAPIVersion>
     <SourceDir>$(MSBuildThisFileDirectory)src\</SourceDir>
@@ -36,9 +36,16 @@
     <UseWinForms>true</UseWinForms>
   </PropertyGroup>
 
+  <!-- Builds that can load Rhino on macOS -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <HasRhinoLauncher>true</HasRhinoLauncher>
+    <DefineConstants>$(DefineConstants);RHINO_LAUNCHER</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="NUnit" Version="3.*" />
-    <PackageReference Include="NUnit3TestAdapter" Version="4.*" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.*" Condition="'$(UseRhinoTestingLauncher)' != 'true'" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.2.0" Condition="'$(UseRhinoTestingLauncher)' == 'true'" />
     <PackageReference Include="coverlet.collector" Version="3.*">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
