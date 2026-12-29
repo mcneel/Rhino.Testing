@@ -39,7 +39,7 @@ On **macOS**, `RhinoSystemDirectory` is a Rhino `.app` bundle, not a `System` fo
 
 Target `net10.0` for the macOS build of your test project (Rhino 9 runs on .NET 10), and note that `DYLD_LIBRARY_PATH` does not need to be set. Leaving `RhinoSystemDirectory` empty lets Rhino.Inside auto-discover an installed Rhino.
 
-A relative `RhinoSystemDirectory` starts at the config file.
+A relative `RhinoSystemDirectory` starts at the config file. On Windows, always use the `System` folder, also for .NET Core. Rhino.Testing finds the files in `System\netcore` itself.
 
 Paths in this file can use environment variables:
 
@@ -182,8 +182,8 @@ Differences from Windows:
 
 There are two ways to ensure Rhino is loaded and ready before your tests are executed:
 
-- Applying `Rhino.Testing.Fixtures.RhinoTestFixtureAttribute` to your test fixtures
-- Deriving your test fixtures from `Rhino.Testing.Fixtures.RhinoSetupFixture`
+- Applying `Rhino.Testing.Fixtures.RhinoTestFixtureAttribute` to each test class
+- Adding one setup class to your test project that derives from `Rhino.Testing.Fixtures.RhinoSetupFixture`. Your test classes do not derive from it
 
 Using `RhinoTestFixtureAttribute` is usually better since it allows using RhinoCommon data types during test discovery. For example, without using the attribute, the test below fails during discovery since test-host does not have access to RhinoCommon. Using the `RhinoTestFixtureAttribute` however makes sure that Rhino is loaded during test discovery in the host:
 
