@@ -11,7 +11,7 @@ namespace Rhino.Testing.Fixtures
     {
         protected static Configs Configs => Configs.Current;
 
-        protected static void TestGrasshopper(string ghFile, out bool result, out GHReport report, GHMessageLevel reportLevel = GHMessageLevel.Error)
+        protected static void TestGrasshopper(string ghFile, out bool result, out GHReport report, GHMessageLevel reportLevel = GHMessageLevel.Remark)
         {
             (result, report) = RhinoCore.InvokeOnUI(() =>
             {
@@ -20,7 +20,7 @@ namespace Rhino.Testing.Fixtures
             });
         }
 
-        protected static void RunGrasshopper(string ghFile, out GHReport report, GHMessageLevel reportLevel = GHMessageLevel.Error)
+        protected static void RunGrasshopper(string ghFile, out GHReport report, GHMessageLevel reportLevel = GHMessageLevel.Remark)
         {
             report = RhinoCore.InvokeOnUI(() =>
             {
