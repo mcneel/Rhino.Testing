@@ -347,7 +347,7 @@ This is how the fixture would run the definition:
     }
 ```
 
-The `GHReport` data structure contains any component messages after definition is solved. You can filter the level of messages by passing `GHMessageLevel reportLevel` argument:
+The `GHReport` data structure contains any component messages after definition is solved. Every message is reported by default. Pass `GHMessageLevel reportLevel` to report only that level and above:
 
 ```csharp
     [TestFixture]

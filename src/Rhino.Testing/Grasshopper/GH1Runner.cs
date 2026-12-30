@@ -92,15 +92,15 @@ namespace Rhino.Testing.Grasshopper
 
             var messages = new List<GHMessage>();
 
-            if (reportLevel >= GHMessageLevel.Remark)
+            if (reportLevel <= GHMessageLevel.Remark)
                 foreach (string message in activeObj.RuntimeMessages(GH_RuntimeMessageLevel.Remark))
                     messages.Add(new GHMessage(message, GHMessageLevel.Remark));
 
-            if (reportLevel >= GHMessageLevel.Warning)
+            if (reportLevel <= GHMessageLevel.Warning)
                 foreach (string message in activeObj.RuntimeMessages(GH_RuntimeMessageLevel.Warning))
                     messages.Add(new GHMessage(message, GHMessageLevel.Warning));
 
-            if (reportLevel >= GHMessageLevel.Error)
+            if (reportLevel <= GHMessageLevel.Error)
                 foreach (string message in activeObj.RuntimeMessages(GH_RuntimeMessageLevel.Error))
                     messages.Add(new GHMessage(message, GHMessageLevel.Error));
 

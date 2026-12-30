@@ -1,6 +1,13 @@
 # Change Log
 
-## [9.0.10-beta] - Unreleased
+## [9.0.11-beta] - Unreleased
+- `RunGrasshopper` and `TestGrasshopper` report every message by default. Pass `reportLevel` to report only that level and above
+- Fix the Grasshopper `reportLevel` filter, which worked backwards and left out errors when asked for warnings
+- `MacLauncher` and `RhinoLauncher.EnsureStarted` are no longer public
+- Show a clear error when `RhinoLauncher.Run` is called a second time
+- Add descriptions to every public and protected member
+
+## [9.0.10-beta] - 2026-12-29
 - macOS: add a launcher that runs Rhino with its UI on the main thread and the tests beside it (set `UseRhinoTestingLauncher` to `false` to turn it off)
 - Windows: add `WindowedRhino` to test with Rhino's main window, which stays hidden
 - Paths in the config file can use environment variables, like `%ProgramFiles%`

@@ -9,7 +9,7 @@ namespace Rhino.Testing
     /// Loads Rhino into the test program on macOS.
     /// </summary>
     [SupportedOSPlatform("macos")]
-    public sealed class MacLauncher : RhinoLauncher
+    sealed class MacLauncher : RhinoLauncher
     {
         const string CF = "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation";
         const uint UTF8 = 0x08000100;

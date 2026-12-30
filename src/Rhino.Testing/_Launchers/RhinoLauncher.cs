@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace Rhino.Testing
 {
     /// <summary>
-    /// Loads Rhino into the test program and runs the tests with it.
+    /// Loads Rhino into the test program and runs the tests with it. Used on macOS.
     /// </summary>
     public abstract class RhinoLauncher
     {
@@ -59,7 +59,7 @@ namespace Rhino.Testing
         public static RhinoLauncher Current { get; private set; }
 
         /// <summary>
-        /// Runs the tests and returns the exit code. Call it from Main.
+        /// Runs the tests and returns the exit code. Call it once, from Main.
         /// </summary>
         /// <param name="args">Command line arguments of the test program</param>
         /// <param name="runTests">Runs the tests and returns the exit code</param>
@@ -72,6 +72,10 @@ namespace Rhino.Testing
             if (!OperatingSystem.IsMacOS())
                 return runTests(args).GetAwaiter().GetResult();
 
+            // a program can only load Rhino once
+            if (Current != null)
+                throw new InvalidOperationException("The tests are already running with Rhino.");
+
             Current = new MacLauncher();
             return Current.RunWithRhino(args, runTests);
         }
@@ -79,6 +83,7 @@ namespace Rhino.Testing
         /// <summary>
         /// Runs the action on Rhino's main thread and waits for it.
         /// </summary>
+        /// <param name="action">What to run</param>
         public void InvokeOnUI(Action action)
         {
             if (action is null)
@@ -89,9 +94,11 @@ namespace Rhino.Testing
         }
 
         /// <summary>
-        /// Loads Rhino if needed, and waits until it is ready to use.
+        /// Override to set up the test program before Rhino is loaded.
         /// </summary>
-        public void EnsureStarted()
+        protected abstract void PrepareProcess();
+
+        void EnsureStarted()
         {
             _requested.Set();
 
@@ -101,11 +108,6 @@ namespace Rhino.Testing
             if (_startFailure != null)
                 throw new InvalidOperationException("Rhino could not be loaded for the tests.", _startFailure);
         }
-
-        /// <summary>
-        /// Override to set up the test program before Rhino is loaded.
-        /// </summary>
-        protected abstract void PrepareProcess();
 
         int RunWithRhino(string[] args, Func<string[], Task<int>> runTests)
         {
