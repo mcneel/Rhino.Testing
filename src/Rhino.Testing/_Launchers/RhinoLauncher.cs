@@ -59,7 +59,7 @@ namespace Rhino.Testing
         public static RhinoLauncher Current { get; private set; }
 
         /// <summary>
-        /// Runs the tests and returns the exit code. Call it from Main.
+        /// Runs the tests and returns the exit code. Call it once, from Main.
         /// </summary>
         /// <param name="args">Command line arguments of the test program</param>
         /// <param name="runTests">Runs the tests and returns the exit code</param>
@@ -71,6 +71,10 @@ namespace Rhino.Testing
             // other systems do not need Rhino on the main thread
             if (!OperatingSystem.IsMacOS())
                 return runTests(args).GetAwaiter().GetResult();
+
+            // a program can only load Rhino once
+            if (Current != null)
+                throw new InvalidOperationException("The tests are already running with Rhino.");
 
             Current = new MacLauncher();
             return Current.RunWithRhino(args, runTests);
