@@ -93,9 +93,11 @@ namespace Rhino.Testing
         }
 
         /// <summary>
-        /// Loads Rhino if needed, and waits until it is ready to use.
+        /// Override to set up the test program before Rhino is loaded.
         /// </summary>
-        public void EnsureStarted()
+        protected abstract void PrepareProcess();
+
+        void EnsureStarted()
         {
             _requested.Set();
 
@@ -105,11 +107,6 @@ namespace Rhino.Testing
             if (_startFailure != null)
                 throw new InvalidOperationException("Rhino could not be loaded for the tests.", _startFailure);
         }
-
-        /// <summary>
-        /// Override to set up the test program before Rhino is loaded.
-        /// </summary>
-        protected abstract void PrepareProcess();
 
         int RunWithRhino(string[] args, Func<string[], Task<int>> runTests)
         {
