@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace Rhino.Testing
 {
     /// <summary>
-    /// Loads Rhino into the test program and runs the tests with it.
+    /// Loads Rhino into the test program and runs the tests with it. Used on macOS.
     /// </summary>
     public abstract class RhinoLauncher
     {
@@ -83,6 +83,7 @@ namespace Rhino.Testing
         /// <summary>
         /// Runs the action on Rhino's main thread and waits for it.
         /// </summary>
+        /// <param name="action">What to run</param>
         public void InvokeOnUI(Action action)
         {
             if (action is null)

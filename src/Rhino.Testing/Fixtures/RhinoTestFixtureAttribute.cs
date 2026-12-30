@@ -4,13 +4,13 @@ using NUnit.Framework;
 namespace Rhino.Testing.Fixtures
 {
     /// <summary>
-    /// Ensures Rhino is loaded correctly before any tests run, or any test data is loaded.
-    /// This attribute does not require you to inherit from the <see cref="RhinoTestFixture"/> class,
-    /// nor do you need to create a class with a  <see cref="OneTimeSetUpAttribute"/> method.
+    /// Loads Rhino for a test class, before its test data is created.
     /// </summary>
     public sealed class RhinoTestFixtureAttribute : TestFixtureAttribute, IDisposable
     {
-        /// <summary>Default Constructor</summary>
+        /// <summary>
+        /// Loads Rhino if it is not loaded yet.
+        /// </summary>
         public RhinoTestFixtureAttribute()
         {
             Init();
@@ -22,6 +22,9 @@ namespace Rhino.Testing.Fixtures
             RhinoCore.Initialize();
         }
 
+        /// <summary>
+        /// Closes Rhino.
+        /// </summary>
         public void Dispose()
         {
             RhinoCore.TearDown();
