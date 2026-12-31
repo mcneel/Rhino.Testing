@@ -1,6 +1,9 @@
 # Change Log
 
-## [9.0.11-beta] - Unreleased
+## [9.0.12-beta] - Unreleased
+- Use the launcher from Rhino.Inside. Test projects do not need any changes
+
+## [9.0.11-beta] - 2026-12-30
 - `RunGrasshopper` and `TestGrasshopper` report every message by default. Pass `reportLevel` to report only that level and above
 - Fix the Grasshopper `reportLevel` filter, which worked backwards and left out errors when asked for warnings
 - `MacLauncher` and `RhinoLauncher.EnsureStarted` are no longer public
