@@ -15,8 +15,8 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <RhinoTestingVersion>8.0.30</RhinoTestingVersion>
-    <RhinoInsideVersion>8.0.6-beta</RhinoInsideVersion>
+    <RhinoTestingVersion>8.0.31</RhinoTestingVersion>
+    <RhinoInsideVersion>8.0.26365.1310-beta</RhinoInsideVersion>
     <RhinoAPIVersion>8.0.23304.9001</RhinoAPIVersion>
     <SourceDir>$(MSBuildThisFileDirectory)src\</SourceDir>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
