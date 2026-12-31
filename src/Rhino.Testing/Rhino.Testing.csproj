@@ -34,7 +34,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(HasRhinoLauncher)' != 'true'">
-    <Compile Remove="_Launchers\**" />
+    <Compile Remove="RhinoLauncher.cs" />
   </ItemGroup>
 
   <ItemGroup>
