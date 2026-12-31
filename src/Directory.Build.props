@@ -20,9 +20,9 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <RhinoTestingVersion>9.0.11</RhinoTestingVersion>
-    <RhinoInsideVersion>9.0.26084.13070-beta</RhinoInsideVersion>
-    <RhinoAPIVersion>9.0.25350.305-wip</RhinoAPIVersion>
+    <RhinoTestingVersion>9.0.12</RhinoTestingVersion>
+    <RhinoInsideVersion>9.0.26365.1360-beta</RhinoInsideVersion>
+    <RhinoAPIVersion>9.0.26300.9401</RhinoAPIVersion>
     <SourceDir>$(MSBuildThisFileDirectory)src\</SourceDir>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <CopyrightYear>2025</CopyrightYear>
