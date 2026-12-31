@@ -1,5 +1,8 @@
 # Change Log
 
+## [8.0.31-beta] - Unreleased
+- Update Rhino.Inside to 8.0.26365.1310-beta, which adds .NET 10
+
 ## [8.0.30-beta] - Unreleased
 - Add `WindowedRhino` to test with Rhino's main window, which stays hidden
 - Paths in the config file can use environment variables, like `%ProgramFiles%`
